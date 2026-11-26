@@ -1,3 +1,12 @@
+# 1.3.0-rc.1 · Las seis caras del verano
+
+- Historia transversal de Clara y Nico, accesible en cualquier orden.
+- Seis escenas 3D colocadas a mano con espacio libre de decorado junto a la carretera.
+- Seis encargos opcionales propios de cada ruta; álbum con pistas y sellos fotográficos.
+- Decisiones persistentes y tres epílogos globales al terminar las seis rutas.
+- Copias formato 3 con lectura de formatos 1/2; validación y pruebas de recuperación.
+- 26 suites, cuatro runtime simulados, HTTP y 38 escenas GLES. Navegador/hardware pendientes.
+
 # 1.2.1-rc.1 · Continuidad del viaje
 
 - Progreso de las seis rutas, cierre del atlas y sugerencia de recorrido pendiente.

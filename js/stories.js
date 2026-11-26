@@ -1,4 +1,5 @@
 /** Original, optional roadside memories. Distances are approximate route markers. */
+import {safeCampaign} from './campaign.js';
 import {validEnding} from './journey.js';
 export const STORIES=Object.freeze({
  coast:[{id:'salmar',at:1030,title:'LA ÚLTIMA PERSIANA',speaker:'RADIO SALMAR',text:'En Salmar cierran la tienda cuando desaparece la última franja de sol. La dueña dice que así siempre llega a tiempo a cenar.',memento:'UNA POSTAL DE SALMAR'},{id:'faro',at:2750,title:'EL FARO DE LAS SIETE',speaker:'UNA VOZ EN LA RADIO',text:'Dicen que el farero encendía la luz siete minutos antes del anochecer. Nadie sabía para quién reservaba aquellos minutos.',memento:'LA LUZ DE LAS SIETE'},{id:'tunel',at:4050,title:'EL ECO DEL TÚNEL',speaker:'CINTA EN LA GUANTERA',text:'Hay carreteras donde el motor suena distinto. Al salir del túnel de las Gaviotas siempre me parece oír una segunda despedida.',memento:'UN ECO EN EL CASSETTE'}],
@@ -20,4 +21,4 @@ const postcards={
 for(const [route,item] of Object.entries(postcards))STORIES[route].push(item);
 export const storyKey=(route,id)=>`${route}:${id}`;
 export const storyNear=(route,distance,range=95)=>(STORIES[route]||[]).find(a=>Math.abs(a.at-distance)<=range)||null;
-export function safeJournal(value){if(!value||value.schemaVersion!==1||!Array.isArray(value.memories))return {schemaVersion:1,memories:[],endings:[]};const valid=new Set(Object.entries(STORIES).flatMap(([route,items])=>items.map(x=>storyKey(route,x.id))));return {schemaVersion:1,memories:[...new Set(value.memories.filter(x=>typeof x==='string'&&valid.has(x)))].slice(0,100),endings:[...new Set((Array.isArray(value.endings)?value.endings:[]).filter(x=>typeof x==='string'&&validEnding(x)))].slice(0,24)};}
+export function safeJournal(value){if(!value||value.schemaVersion!==1||!Array.isArray(value.memories))return {schemaVersion:1,memories:[],endings:[]};const valid=new Set(Object.entries(STORIES).flatMap(([route,items])=>items.map(x=>storyKey(route,x.id))));return {...(value.campaign!==undefined?{campaign:safeCampaign(value.campaign)}:{}),schemaVersion:1,memories:[...new Set(value.memories.filter(x=>typeof x==='string'&&valid.has(x)))].slice(0,100),endings:[...new Set((Array.isArray(value.endings)?value.endings:[]).filter(x=>typeof x==='string'&&validEnding(x)))].slice(0,24)};}

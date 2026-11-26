@@ -22,7 +22,7 @@ for(const [route,events] of Object.entries(ENCOUNTERS)){
  }
 }
 assert.equal(endings.length,24);assert.equal(validJourney({'coast-letter':'<script>'}),null);assert.equal(validJourney({'missing':'home'}),null);
-const source=storage();writeJournal(source,{schemaVersion:1,memories:['coast:faro'],endings});const backup=createBackup(source);assert(validateBackup(backup));assert.equal(backup.schemaVersion,2,'new backups prevent older clients from silently dropping endings');const legacy=structuredClone(backup);legacy.schemaVersion=1;delete legacy.data.journal.endings;assert(validateBackup(legacy),'legacy backups migrate');const dest=storage();assert(importBackup(dest,backup).ok);assert.deepEqual(readJournal(dest).endings,endings);
+const source=storage();writeJournal(source,{schemaVersion:1,memories:['coast:faro'],endings});const backup=createBackup(source);assert(validateBackup(backup));assert.equal(backup.schemaVersion,3,'new backups protect campaign content from older clients');const legacy=structuredClone(backup);legacy.schemaVersion=1;delete legacy.data.journal.endings;assert(validateBackup(legacy),'legacy backups migrate');const dest=storage();assert(importBackup(dest,backup).ok);assert.deepEqual(readJournal(dest).endings,endings);
 backup.data.journal.endings.push('coast:invented');assert.equal(validateBackup(backup),null);assert.equal(safeJournal({schemaVersion:1,memories:[]}).endings.length,0,'old journal migrates');
 const base={route:'coast',vehicle:'vesper',mode:'arcade',distance:100,speed:90,x:0};
 for(const vehicle of Object.keys(VEHICLES)){

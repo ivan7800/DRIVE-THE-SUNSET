@@ -1,3 +1,4 @@
+import {CHAPTER_LETTERS} from '../js/campaign.js';
 /** Procedural WebGL view of the shared trip. No simulation, input, HUD or RAF. */
 import {roadShape,trafficCars,VEHICLES,clamp,junctionApproach} from '../js/physics.js';
 import {getRoute,routeSection} from '../js/routes.js';
@@ -310,6 +311,7 @@ export function createWebGLRenderer(canvas,options={}){
   if(route==='carmelo')for(let index=Math.floor((d-20)/13);index*13<end;index++){
    const z=index*13;if(z<0)continue;const y=heightAt(z),x=centerAt(z),yaw=headingAt(z),gap=z-d,plaza=getRoute(route).landmarks.some(mark=>mark.kind==='plaza'&&Math.abs(mark.at-z)<45);
    for(const side of [-1,1]){
+    if(side===1&&Math.abs(z-CHAPTER_LETTERS[route].at)<32)continue;
     const district=routeSection(route,z).type,viewSide=district==='viewcity'&&side===-1;
     if((!plaza||side===1)&&!viewSide){
      const variation=noise(index*17+side*11),height=(district==='bridge'?4.2:district==='cinema'?9.8:7.2)+Math.floor(noise(index*7+side)*3)*2.7;
@@ -325,6 +327,7 @@ export function createWebGLRenderer(canvas,options={}){
   }
   else if(route==='vineyards')for(let index=Math.floor(d/30)-1;index*30<end;index++){
    const z=index*30;if(z<0)continue;const c=centerAt(z),y=heightAt(z);for(const side of [-1,1]){
+    if(side===1&&Math.abs(z-CHAPTER_LETTERS[route].at)<32)continue;
     const district=routeSection(route,z).type;
     if(district==='village'){building(c+side*13,groundAt(z,side*13),z,7.5,5.5+(index%3)*2,11,index,false,headingAt(z),side,z-d);if(index%2===0)lamp(c+side*8.6,y,z,side);}
     for(let row=0;row<(district==='village'?1:settings.quality==='low'?3:6);row++){const x=c+side*(16+row*4.8);box(x,y-.2,z,.18,1.16,.18,[.40,.32,.21]);box(x,y+.55,z,1.15,.59,22,[.29+noise(index+row)*.10,.36+noise(row)*.07,.20]);}
@@ -335,7 +338,8 @@ export function createWebGLRenderer(canvas,options={}){
    const step=settings.quality==='low'?28:21;
    for(let index=Math.floor(d/step)-1;index*step<end;index++){
     const z=index*step;if(z<0)continue;const c=centerAt(z),y=heightAt(z),district=routeSection(route,z).type;
-    for(const side of [-1,1]){const offset=side*(12+noise(index+side)*8);tree(c+offset,groundAt(z,offset),z,1.05+noise(index*3)*.35,'cypress');if(index%2===0)box(c+side*19,y-.25,z,2.1,.45,1.1,[.48,.43,.32]);if(district==='village'&&index%4===0)building(c+side*18,groundAt(z,side*18),z,8,4.4+(index%3),10,index,false,headingAt(z),side,z-d);}
+    for(const side of [-1,1]){
+    if(side===1&&Math.abs(z-CHAPTER_LETTERS[route].at)<32)continue;const offset=side*(12+noise(index+side)*8);tree(c+offset,groundAt(z,offset),z,1.05+noise(index*3)*.35,'cypress');if(index%2===0)box(c+side*19,y-.25,z,2.1,.45,1.1,[.48,.43,.32]);if(district==='village'&&index%4===0)building(c+side*18,groundAt(z,side*18),z,8,4.4+(index%3),10,index,false,headingAt(z),side,z-d);}
     if(index%5===0){const tx=c+36,y0=groundAt(z,36);box(tx,y0+5,z,.34,10,.34,[.68,.65,.55]);box(tx,y0+10,z,.22,.42,.22,[.78,.74,.62]);for(let blade=0;blade<3;blade++){const a=blade*Math.PI*2/3+animationTime*.08;box(tx+Math.sin(a)*2.8,y0+10+Math.cos(a)*2.8,z,.22,5.8,.16,[.76,.72,.63]);}}
    }
   }
@@ -343,6 +347,7 @@ export function createWebGLRenderer(canvas,options={}){
    const step=settings.quality==='low'?24:17;
    for(let index=Math.floor(d/step)-1;index*step<end;index++){
     const z=index*step;if(z<0)continue;const c=centerAt(z),y=heightAt(z);for(const side of [-1,1]){
+    if(side===1&&Math.abs(z-CHAPTER_LETTERS[route].at)<32)continue;
      if(route==='mountain'){const district=routeSection(route,z).type,offset=side*(13+noise(index+side)*12);if(district!=='lake'||index%3===0)tree(c+offset,groundAt(z,offset),z,1.05+noise(index*3)*.85,'pine');if(district==='forest'&&settings.quality!=='low')tree(c+side*34,groundAt(z,side*34),z+7,1.6,'pine');if(index%2===0&&district!=='lake')cone(c+side*(district==='tunnel'?18:31),groundAt(z,side*31)-2,z,8+noise(index)*8,9+noise(index*4)*10,[.35,.39,.36],5);if(district==='lake'&&side===-1){quad([c-110,y-4,z],[c-18,y-4,z],[c-18,y-4,z+step],[c-110,y-4,z+step],[.17,.38,.43]);}}
      else{const district=routeSection(route,z).type;const offset=side*(11+noise(index+side)*9);if((side===1||index%3===0)&&district!=='tunnel')tree(c+offset,groundAt(z,offset),z,.85+noise(index)*.55,index%3?'palm':'cypress');if(side===1&&(district==='village'?index%2===0:index%9===0))building(c+(district==='village'?14:27),groundAt(z,district==='village'?14:27),z,7,3.6+(district==='village'?index%3*1.8:0),9,index,false,headingAt(z),side,z-d);if(side===1&&district==='tunnel'&&index%2===0)cone(c+19,groundAt(z,19),z,8,12,[.50,.46,.43],5);}
      if(index%2===0){box(c+side*7.4,y,z,.16,.85,.16,[.80,.75,.62]);box(c+side*7.4,y+.6,z,.21,.16,.22,[1,.70,.30],mood.night?.7:0);}
@@ -354,6 +359,28 @@ export function createWebGLRenderer(canvas,options={}){
     for(let z=Math.floor(d/34)*34;z<end+160;z+=34){const x=centerAt(z)-48;quad([x-70,seaY+.045,z],[x+2,seaY+.045,z],[x+2,seaY+.045,z+.24],[x-70,seaY+.045,z+.24],[.42,.57,.57],.14);}
    }
   }
+ }
+ function campaignScene(d){
+  const chapter=CHAPTER_LETTERS[state.route],z=chapter.at;if(z-d< -70||z-d>viewDistance)return;
+  // Authored roadside compositions; all props stay outside the drivable surface.
+  withTransform([centerAt(z)+12,groundAt(z,12),z],headingAt(z),null,()=>{
+   const wood=[.45,.31,.20],cream=[.88,.78,.57],red=[.70,.31,.24],teal=[.25,.49,.49];
+   const table=(x,z)=>{box(x,.8,z,3,.16,1.5,wood);for(const a of [-1,1])for(const b of [-.5,.5])box(x+a,0,z+b,.13,.8,.13,wood);};
+   const flags=()=>{for(const x of [-3,5])box(x,0,0,.14,4,.14,wood);box(1,3.8,0,8,.045,.045,cream);for(let i=0;i<8;i++)tri([-3+i,3.8,0],[-2.2+i,3.8,0],[-2.6+i,3,0],i%2?red:teal);};
+   if(state.route==='coast'){
+    flags();for(let i=0;i<3;i++){box(i*2,0,4,1.3,.35,2.2,cream);box(i*2,.35,4.7,1.3,.8,.18,i%2?teal:red);}table(1,-4);
+   }else if(state.route==='mountain'){
+    box(2,0,0,7,.25,5,wood);for(const x of [-1,5])for(const zz of [-2,2])box(x,.25,zz,.18,3,.18,wood);roof(2,3.2,0,8,1.2,6,teal);table(2,0);box(2,1,0,1.1,.7,.5,[.23,.24,.22]);box(2,1.4,-.27,.8,.15,.03,cream,.2);
+   }else if(state.route==='vineyards'){
+    for(let k=0;k<3;k++){const zz=(k-1)*5;table(2,zz);for(let i=0;i<4;i++){box(i*.65+1,1,zz,.55,.3,.65,i%2?teal:cream);}box(-.2,0,zz,.13,3,.13,wood);box(4,0,zz,.13,3,.13,wood);roof(2,3,zz,5,.35,3,k%2?red:cream);}
+   }else if(state.route==='carmelo'){
+    flags();box(2,0,5,6,.6,3,wood);for(const x of [-1,5]){box(x,.6,5,1,1.8,1,[.15,.18,.23]);box(x,1,4.48,.7,.7,.04,teal);}table(1,-4);
+   }else if(state.route==='mooncoast'){
+    for(let i=0;i<6;i++){const x=i%2?4:0,zz=Math.floor(i/2)*4-4;box(x,0,zz,.12,2.5,.12,wood);box(x,2.4,zz,.6,.8,.6,cream,.8);roof(x,3.2,zz,.85,.3,.85,red);}table(2,0);
+   }else{
+    tree(5,0,0,1.4,'olive');table(1,-3);for(const x of [-1,3]){box(x,0,-3,.8,.45,.8,wood);box(x,.45,-2.6,.8,.8,.12,wood);}for(let i=0;i<3;i++)box(i*.5+.5,1,-3,.25,.3,.25,cream);flags();
+   }
+  });
  }
  function landmark(mark,d){
   const gap=mark.at-d;if(gap< -70||gap>viewDistance+90)return;const z=mark.at,x=centerAt(z),y=heightAt(z),yaw=headingAt(z),route=state.route;
@@ -463,7 +490,7 @@ export function createWebGLRenderer(canvas,options={}){
   lastDistance=d;lastRoute=route;lastSpeed=state.speed;tris.length=0;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...mood.top,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.BLEND);drawSky(eye,target,time);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   const anchor=Math.floor(d/24)*24,cacheKey=[shapeKey,anchor,settings.quality,settings.mood,settings.livingLight,settings.reducedMotion].join('|');
   if(cacheKey!==staticKey){terrain(Math.max(0,anchor-24),anchor+viewDistance+24);scenery(Math.max(0,anchor-24),anchor+viewDistance+24);staticGeometry=new Float32Array(tris);staticKey=cacheKey;geometryBuilds++;tris.length=0;}else cacheHits++;
-  chapterGates(d);for(const mark of getRoute(route).landmarks)landmark(mark,d);drawJunction(d);
+  campaignScene(d);chapterGates(d);for(const mark of getRoute(route).landmarks)landmark(mark,d);drawJunction(d);
   for(const npc of trafficCars(d,settings.traffic||'off',state.trafficClock||0)){if(npc.offset< -20||npc.offset>viewDistance)continue;const z=Math.max(0,d+npc.offset),model=['solstice','meridian','vesper','phantom','ironclad','starlight','longhorn'][npc.id%7];car(centerAt(z)+npc.lane*5,heightAt(z)+.025,z,model,headingAt(z),['#a8ada3','#426b77','#c5a46f','#8b5351','#b45a3c','#724d83','#c5c9bb'][npc.id%7],npc.id%2?'classic':'sport');}
   if(preset.distance>0)car(playerX,heightAt(d)+.026,d,state.vehicle,forward+(state.steerMomentum||0)*clamp(Math.abs(state.speed)/80,0,1)*.075+(state.driftAngle||0),settings.paint,settings.wheels||'classic',reduced?null:motion);
   gl.useProgram(scene);gl.uniformMatrix4fv(uniforms.viewProjection,false,matrix);gl.uniform3fv(uniforms.eye,eye);gl.uniform3fv(uniforms.fogColor,mood.fog);gl.uniform3fv(uniforms.sunColor,mood.sun);gl.uniform1f(uniforms.ambient,mood.ambient);gl.uniform1f(uniforms.nightMode,mood.night);

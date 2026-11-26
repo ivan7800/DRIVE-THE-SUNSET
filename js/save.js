@@ -70,21 +70,26 @@ export function writeActivityLog(storage,value){return writeJson(storage,ACTIVIT
 export function readPostcard(storage){try{return storage.getItem(POSTCARD_KEY)==='true';}catch{return false;}}
 export function writePostcard(storage){try{storage.setItem(POSTCARD_KEY,'true');return true;}catch{return false;}}
 export function createBackup(storage){
- return {app:'CHASE-404',schemaVersion:2,exportedAt:new Date().toISOString(),data:{settings:{schemaVersion:2,...readSettings(storage)},trip:(()=>{const trip=readTrip(storage);return trip?{schemaVersion:2,...trip}:null;})(),journal:readJournal(storage),activities:readActivityLog(storage),postcard:readPostcard(storage)}};
+ return {app:'CHASE-404',schemaVersion:3,exportedAt:new Date().toISOString(),data:{settings:{schemaVersion:2,...readSettings(storage)},trip:(()=>{const trip=readTrip(storage);return trip?{schemaVersion:2,...trip}:null;})(),journal:readJournal(storage),activities:readActivityLog(storage),postcard:readPostcard(storage)}};
 }
 export function validateBackup(raw){
- if(!raw||raw.app!=='CHASE-404'||![1,2].includes(raw.schemaVersion)||!raw.data||typeof raw.exportedAt!=='string'||!Number.isFinite(Date.parse(raw.exportedAt)))return null;
+ if(!raw||raw.app!=='CHASE-404'||![1,2,3].includes(raw.schemaVersion)||!raw.data||typeof raw.exportedAt!=='string'||!Number.isFinite(Date.parse(raw.exportedAt)))return null;
  const {settings,trip,journal,activities,postcard}=raw.data;
  const validSettings=validateSettings(settings),validTrip=trip===null?null:validateTrip(trip),validJournal=safeJournal(journal),validActivities=validateActivityLog(activities);
  if(!validSettings||(trip!==null&&!validTrip)||typeof postcard!=='boolean')return null;
  // Imported fields cannot be silently discarded: reject corrupt/incompatible backups.
  if(!journal||journal.schemaVersion!==1||!Array.isArray(journal.memories)||journal.memories.length>100||journal.memories.some(v=>!validJournal.memories.includes(v)))return null;
  if(journal.endings!==undefined&&(!Array.isArray(journal.endings)||journal.endings.length>24||journal.endings.some(v=>!validJournal.endings.includes(v))))return null;
+ if(journal.campaign!==undefined){
+  const c=journal.campaign,v=validJournal.campaign;
+  if(!c||!v||!c.choices||typeof c.choices!=='object'||Array.isArray(c.choices)||Object.keys(c.choices).some(id=>c.choices[id]!==v.choices[id]))return null;
+  for(const key of ['photos','tasks'])if(!Array.isArray(c[key])||c[key].length>6||c[key].some(id=>!v[key].includes(id)))return null;
+ }
  if(!activities||activities.schemaVersion!==1||!Array.isArray(activities.records)||activities.records.length>60||validActivities.records.length!==activities.records.length)return null;
  for(const key of Object.keys(DEFAULT_SETTINGS)){
   if(settings[key]!==undefined&&settings[key]!==validSettings[key])return null;
  }
- return {app:'CHASE-404',schemaVersion:2,exportedAt:raw.exportedAt,data:{settings:{schemaVersion:2,...validSettings},trip:validTrip?{schemaVersion:2,...validTrip}:null,journal:validJournal,activities:validActivities,postcard}};
+ return {app:'CHASE-404',schemaVersion:3,exportedAt:raw.exportedAt,data:{settings:{schemaVersion:2,...validSettings},trip:validTrip?{schemaVersion:2,...validTrip}:null,journal:validJournal,activities:validActivities,postcard}};
 }
 export function importBackup(storage,raw){
  const valid=validateBackup(raw);

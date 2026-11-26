@@ -7,6 +7,7 @@ import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createWebGLRenderer} from '../webgl/renderer.js';
 import {DEFAULT_SETTINGS} from '../js/save.js';
+import {CHAPTER_LETTERS} from '../js/campaign.js';
 import {ROUTES} from '../js/routes.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const output=resolve(process.env.CHASE_QA_EVIDENCE||resolve(root,'../final-evidence'),'gles');mkdirSync(output,{recursive:true});
@@ -37,6 +38,11 @@ for(const [route,data] of Object.entries(ROUTES))for(const [index,landmark] of d
  const distance=Math.max(0,landmark.at-85),state={route,vehicle,distance,x:0,speed:65,mode:'cruise',selected:false,choices:[],trafficClock:37,steerMomentum:0};
  renderer.render(state,{...DEFAULT_SETTINGS,vehicle,mood,quality:'low',paint:['#a54548','#e7c58e','#588c9c','#516c66'][index],renderer:'webgl'},1/60,4);
  const frame={name:`${route}-${landmark.kind}-${mood}`,route,landmark:landmark.kind,mood,vehicle,distance};commands.push({fn:'__frame',args:[frame]});stats.push({...frame,vertices:renderer.metrics().vertices});
+}
+for(const [route,chapter] of Object.entries(CHAPTER_LETTERS)){
+ const state={route,vehicle:'vesper',distance:chapter.at-35,x:0,speed:0,mode:'cruise',choices:[],trafficClock:0};
+ renderer.render(state,{...DEFAULT_SETTINGS,quality:'low'},1/60,0);
+ const frame={name:`campaign-${route}`,route,distance:state.distance};commands.push({fn:'__frame',args:[frame]});stats.push({...frame,vertices:renderer.metrics().vertices});
 }
 renderer.dispose();
 // Direction is a visual contract as well as a physics sign: D/right (+x) must

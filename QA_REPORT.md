@@ -1,3 +1,17 @@
+# Revisión 1.3.0 RC1 · 26 noviembre 2026
+
+Base: main 5fbc399. Se amplía contenido conservando motor, seis rutas y siete vehículos.
+
+Historia común, seis encargos, álbum, decisiones persistentes y tres epílogos implementados. Seis composiciones 3D originales añadidas junto a los encuentros centrales, con retirada localizada del decorado repetido que podía ocultarlas. Los PNG no se almacenan en localStorage: se descargan; el álbum conserva registro de los seis lugares fotografiados.
+
+Pruebas: `QA_RUN.sh` (26 suites, cuatro runtime con DOM/WebGL simulado, bundle de 16 módulos, empaquetado y HTTP); `campaign.test.mjs` verifica requisitos, tres epílogos y copias; `campaign-runtime.cjs` completa seis encargos y 18 decisiones, fotografía seis lugares, exporta y recarga. `capture-gles` y `gles-smoke` dibujan 38 escenas con Mesa llvmpipe, incluidas las seis nuevas composiciones. Inspección de capturas GLES; no acredita navegación interactiva ni GPU física.
+
+Persistencia: las copias nuevas usan formato 3 y rechazan claves de campaña inválidas. Se leen formatos 1/2 sin inventar elecciones históricas. Epílogo calculado a partir de carreteras terminadas y últimas decisiones conservadas; al repetir se actualiza. Los encargos completados permanecen ganados.
+
+Limitaciones: no ha sido posible ejecutar el navegador Chromium local en esta sesión (binario ausente en el entorno anterior). Manejo humano, audio audible, mando físico, móvil/Safari y maquetación interactiva pendientes. Los momentos son composiciones de escenario y relatos, no cinemáticas ni personajes animados.
+
+---
+
 # Revisión 1.2.1 RC1 · 26 noviembre 2026
 
 Se inspeccionó main 3f42c6f, ya publicado con Pages correcto. No existe AGENTS.md en el repositorio. Los informes que siguen son históricos.

@@ -1,3 +1,4 @@
+import {CAMPAIGN_TITLE,CAMPAIGN_INTRO,CHAPTER_LETTERS,safeCampaign,taskReady,epilogue} from './campaign.js';
 import {readTrip,writeTrip,clearTrip,readSettings,writeSettings,readJournal,writeJournal,readActivityLog,writeActivityLog,readPostcard,writePostcard,createBackup,validateBackup,importBackup,validateTrip,validateSettings,DEFAULT_SETTINGS,SETTINGS_KEY,PREIMPORT_KEY} from './save.js';
 import {STORIES,storyKey,storyNear,safeJournal} from './stories.js';
 import {drawMiniMap} from './visuals.js';
@@ -112,7 +113,7 @@ function choose(route){
  if(route!==previous){s.branchFrom=previous;s.branchSourceDistance=s.distance;s.branchAt=0;s.route=route;s.distance=0;}
  hide('choice',true);saveTrip(true);updateHud();focusRoad();audio.cue('route');announce('RUMBO A '+getRoute(route).name);
 }
-function toggleMode(){s.mode=s.mode==='cruise'?'arcade':'cruise';saveTrip(true);updateHud();announce(s.mode==='cruise'?'CRUCERO · TU RITMO':'ARCADE · ACTIVIDADES OPCIONALES');}
+function toggleMode(){s.mode=s.mode==='cruise'?'arcade':'cruise';campaignTasks();saveTrip(true);updateHud();announce(s.mode==='cruise'?'CRUCERO · TU RITMO':'ARCADE · ACTIVIDADES OPCIONALES');}
 
 function applySettings(){
  document.documentElement.classList.toggle('reduced-motion',settings.reducedMotion);
@@ -166,7 +167,35 @@ function refreshAtlas(){
   button.querySelector('small').textContent=(route.length/1000).toFixed(1)+' KM · '+count+'/'+STORIES[id].length+' RECUERDOS · '+(journalData.endings.some(key=>key.startsWith(id+':'))?'RECORRIDA':'POR DESCUBRIR');
  }
 }
+function persistCampaign(){
+ if(!writeJournal(storage,journalData))warnStorage();
+}
+function campaignTasks(){
+ if(s.mode!=='arcade'||!started)return;
+ const campaign=safeCampaign(journalData.campaign);
+ if(!campaign.tasks.includes(s.route)&&taskReady(s.route,campaign,journalData.memories)){
+  campaign.tasks.push(s.route);journalData={...journalData,campaign};persistCampaign();
+  announce('ENCARGO COMPLETADO · '+CHAPTER_LETTERS[s.route].task);audio.cue('choice');
+ }
+}
+function renderAlbum(){
+ const album=$('travelAlbum');if(!album)return;album.replaceChildren();
+ const campaign=safeCampaign(journalData.campaign);
+ for(const [route,chapter] of Object.entries(CHAPTER_LETTERS)){
+  const card=document.createElement('article');card.className='album-card';card.style.setProperty('--postcard-color',chapter.color);
+  const stamp=document.createElement('small'),title=document.createElement('h3'),letter=document.createElement('p'),task=document.createElement('p'),photo=document.createElement('p'),button=document.createElement('button');
+  const completed=journalData.endings.some(id=>id.startsWith(route+':'));
+  stamp.className='album-stamp';stamp.textContent=getRoute(route).name+' · '+(completed?'RECORRIDA':'POR RECORRER');
+  title.textContent=chapter.title;letter.textContent=chapter.text+(completed?' '+chapter.reply:'');
+  task.textContent=(campaign.tasks.includes(route)?'✓ ENCARGO COMPLETADO · ':'ENCARGO OPCIONAL · ')+chapter.task+'. '+chapter.hint;
+  photo.textContent=(campaign.photos.includes(route)?'✓ FOTO DESCARGADA · ':'FOTO POR DESCUBRIR · ')+chapter.scene+' · km '+(chapter.at/1000).toFixed(2);
+  button.textContent='RECORRER '+getRoute(route).name;button.addEventListener('click',()=>reset(route));
+  card.append(stamp,title,letter,task,photo,button);album.append(card);
+ }
+ const ending=epilogue(journalData);text('epilogueTitle',ending?ending.title:'Seis direcciones, una despedida');text('epilogueText',ending?ending.text+' '+ending.detail:'Termina las seis carreteras, en el orden que prefieras, para escuchar la despedida de Clara y Nico.');
+}
 function renderJournal(){
+ renderAlbum();
  text('atlasProgress',journeyProgress().text);
  const all=Object.entries(STORIES).flatMap(([route,items])=>items.map(item=>({...item,route})));
  text('journalCount',journalData.memories.length+' DE '+all.length+' RECUERDOS DESCUBIERTOS');
@@ -203,14 +232,16 @@ bind('collectMemory',()=>{
  const entry=storyNear(s.route,s.distance,115);
  if(!entry||Math.abs(s.speed)>=5||!started||paused||modal){announce('DETÉN EL COCHE CERCA DE LA PARADA');return;}
  const key=storyKey(s.route,entry.id),found=journalData.memories.includes(key);
- const updated=safeJournal({schemaVersion:1,memories:[...journalData.memories,key],endings:journalData.endings});
+ const updated=safeJournal({...journalData,schemaVersion:1,memories:[...journalData.memories,key]});
  const persisted=writeJournal(storage,updated);journalData=updated;
  if(!persisted)warnStorage();const old=s.run.activity.status;s.run=rememberStop(s.run,key,s.mode);updateActivity(old);saveTrip(true);
- announce(!persisted?'RECUERDO EN MEMORIA · NO SE HA GUARDADO EN ESTE DISPOSITIVO · EXPORTA UNA COPIA':found?'PARADA RECORDADA EN ESTE VIAJE':'RECUERDO GUARDADO EN TU DIARIO');updateStory();updateHud();
+ announce(!persisted?'RECUERDO EN MEMORIA · NO SE HA GUARDADO EN ESTE DISPOSITIVO · EXPORTA UNA COPIA':found?'PARADA RECORDADA EN ESTE VIAJE':'RECUERDO GUARDADO EN TU DIARIO');campaignTasks();updateStory();updateHud();
 });
 function openEncounter(){
  const event=encounterNear(s.route,s.distance,s.run.journey);
  if(!event||!started||paused||modal||Math.abs(s.speed)>=5)return;
+ const chapter=CHAPTER_LETTERS[s.route],past=safeCampaign(journalData.campaign),prior=Object.keys(past.choices).filter(id=>!id.startsWith(s.route+'-')).length;
+ text('encounterThread',chapter.text+(prior?' Clara reconoce tu voz: ya habéis compartido otras '+prior+' decisiones en el camino.':' Nico deja abierta la frecuencia para cuando quieras llamar.'));
  currentEncounter=event;text('encounterTitle',event.title);text('encounterText',event.text);
  text('encounterFirst',event.options[0][0]);text('encounterSecond',event.options[1][0]);audio.cue('encounter');openModal('encounter');
 }
@@ -218,7 +249,8 @@ bind('meet',openEncounter);bind('closeEncounter',()=>closeModal());
 for(const [button,index] of [['encounterFirst',0],['encounterSecond',1]])bind(button,()=>{
  if(modal!=='encounter'||!currentEncounter)return;
  const event=currentEncounter;s.run.journey=chooseEncounter(s.run.journey,event.id,index);currentEncounter=null;
- saveTrip(true);closeModal();audio.cue('choice');announce(event.options[index][2]);syncRoadEvents();
+ const campaign=safeCampaign(journalData.campaign);campaign.choices[event.id]=event.options[index][1];journalData={...journalData,campaign};persistCampaign();
+ saveTrip(true);closeModal();audio.cue('choice');announce(event.options[index][2]);campaignTasks();syncRoadEvents();
 });
 function updateEncounter(){
  const event=encounterApproach(s.route,s.distance,s.run.journey);
@@ -298,9 +330,10 @@ bind('backupImport',async event=>{
 bind('capturePhoto',()=>{
  try{
   if(renderer!=='webgl'||!webgl)throw new Error('WebGL no disponible');
+  const photoRoute=s.route,photoDistance=s.distance;
   render();const source=canvas3d,photo=document.createElement('canvas');photo.width=source.width;photo.height=source.height;
   photo.getContext('2d').drawImage(source,0,0);
-  photo.toBlob(blob=>{if(!blob){announce('NO SE HA PODIDO CAPTURAR LA FOTO');return;}downloadBlob(blob,'CHASE-404_'+s.route+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'.png');announce('FOTO DESCARGADA · SIN INTERFAZ');},'image/png');
+  photo.toBlob(blob=>{if(!blob){announce('NO SE HA PODIDO CAPTURAR LA FOTO');return;}downloadBlob(blob,'CHASE-404_'+s.route+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'.png');if(Math.abs(photoDistance-CHAPTER_LETTERS[photoRoute].at)<=125){const campaign=safeCampaign(journalData.campaign);campaign.photos=[...new Set([...campaign.photos,photoRoute])];journalData={...journalData,campaign};persistCampaign();campaignTasks();}announce('FOTO DESCARGADA · SIN INTERFAZ');},'image/png');
  }catch{announce('FOTO NO DISPONIBLE · REINTENTA CUANDO WEBGL ESTÉ ACTIVO');}
 });
 
@@ -326,6 +359,7 @@ function finishTrip(){
  const run=s.run,memories=journalData.memories.filter(key=>key.startsWith(s.route+':')).length;
  text('finishStats',getRoute(s.route).name+' · '+(run.travelled/1000).toFixed(1)+' KM · '+Math.round(run.elapsed/60)+' MIN · '+run.contacts+' CONTACTOS · '+memories+'/'+STORIES[s.route].length+' RECUERDOS');
  text('finishAtlas',journeyProgress().text);
+ const globalEnding=epilogue(journalData);text('finishEpilogue',globalEnding?globalEnding.title+' — '+globalEnding.text+' '+globalEnding.detail:CHAPTER_LETTERS[s.route].reply);
  text('nextRoute','SIGUIENTE · '+getRoute(journeyProgress().next||routeOrder[(routeOrder.indexOf(s.route)+1)%routeOrder.length]).name);
  hide('storyStop',true);hide('stop',true);hide('choice',true);openModal('finish');announce('HAS LLEGADO · EL CAMINO SIGUE CUANDO TÚ QUIERAS');
 }
@@ -339,6 +373,9 @@ function syncRoadEvents(){
  if($('postcard'))$('postcard').disabled=Math.abs(s.speed)>=5;
  if(s.distance>=getRoute(s.route).length&&!s.finished)finishTrip();
  updateStory();updateEncounter();updateHud();
+ const chapter=CHAPTER_LETTERS[s.route],near=Math.abs(chapter.at-s.distance)<=450;
+ text('chapterMoment',started&&!modal&&near?chapter.scene+' · km '+(chapter.at/1000).toFixed(2)+' · Arrímate, detente y pulsa F para la postal':'');
+ text('routeTask',s.mode==='arcade'?(safeCampaign(journalData.campaign).tasks.includes(s.route)?'✓ '+chapter.task:chapter.hint):'');
 }
 function simulate(dt,input){
  const previous=s,oldStatus=s.run.activity.status;
@@ -476,6 +513,7 @@ if(new URLSearchParams(window.location.search).get('qa')==='1'){
   render:()=>render()
  };
 }
+text('campaignTitle',CAMPAIGN_TITLE);text('campaignIntro',CAMPAIGN_INTRO);
 refreshContinue();applySettings();updateRadio();configureRenderer();updateHud();if(readPostcard(storage))text('postcardState','POSTAL YA DESCUBIERTA');render();
 $('start')?.focus({preventScroll:true});
 if(!document.hidden)raf=requestAnimationFrame(frame);

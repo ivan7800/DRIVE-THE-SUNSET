@@ -3,8 +3,8 @@ const {createGame,hasCanvas}=require('./runtime-harness.cjs');
 if(!hasCanvas)throw Error('Completion regression tests require @napi-rs/canvas');
 (async()=>{
  const game=await createGame();game.click('start');
- for(const route of ['mountain','vineyards','carmelo','lanterns','olives']){
-  game.qa.teleport({route,distance:3000,speed:0});
+ for(const route of ['mountain','vineyards','carmelo','mooncoast','olivepass']){
+  game.qa.teleport({route,distance:3000,speed:0});assert.equal(game.qa.snapshot().state.route,route);
   assert(game.elements.get('stop').classList.contains('hidden'),'coastal postcard must not appear on other roads');
  }
  game.qa.teleport({route:'coast',distance:2900,speed:0});

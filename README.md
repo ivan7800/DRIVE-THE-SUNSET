@@ -4,7 +4,7 @@
 
 Un juego original de conducción arcade y viajes mediterráneos. Seis carreteras, siete coches americanos ficticios de los años 70, 80 y 90, radio sintetizada y pequeñas historias para descubrir al detenerte.
 
-**Versión: 1.2.1-rc.1.** Candidata de contenido con conducción diferenciada, 18 encuentros, seis rutas y siete vehículos. WebGL es el renderizador exclusivo de conducción; esta ampliación pasó pruebas automatizadas locales. El ajuste humano de los coches y la prueba física de móvil/audio siguen pendientes. Consulta [QA_REPORT.md](QA_REPORT.md).
+**Versión: 1.3.0-rc.1.** Candidata de contenido con conducción diferenciada, 18 encuentros, seis rutas y siete vehículos. WebGL es el renderizador exclusivo de conducción; esta ampliación pasó pruebas automatizadas locales. El ajuste humano de los coches y la prueba física de móvil/audio siguen pendientes. Consulta [QA_REPORT.md](QA_REPORT.md).
 
 ## Empezar
 
@@ -116,7 +116,7 @@ Todo se guarda en el almacenamiento local del navegador: ajustes, partida en cur
 
 El diario permite **descargar una copia JSON**, **restaurarla** y **descargar la copia anterior a la última restauración**. La importación valida versión, tamaño y contenido; hace una copia previa y revierte los datos si falla una escritura. El límite de importación es 512 KB.
 
-Las copias nuevas son formato 2 para evitar que clientes antiguos descarten los nuevos finales. Se aceptan copias formato 1 y 2. No restaures una copia nueva con una versión antigua del juego.
+Las copias nuevas son formato 3 para evitar que clientes antiguos descarten los nuevos finales. Se aceptan copias formato 1, 2 y 3. El formato 3 conserva también decisiones globales, encargos y sellos fotográficos. No restaures una copia nueva con una versión antigua del juego.
 
 Los guardados v1 anteriores se siguen leyendo y se escriben como v2. No se borran las claves originales para realizar la migración. Si el navegador bloquea el almacenamiento, el juego avisa y permite exportar el estado en memoria. No promete un guardado que haya fallado.
 
@@ -169,3 +169,13 @@ Se ha conservado el núcleo útil; se han retirado la demo separada, el comparad
 El diario muestra cuántas carreteras has terminado; el atlas indica recuerdos y rutas recorridas. Al terminar, se sugiere una carretera pendiente y se reconoce completar las seis. El inicio estima el tiempo a 40–60 km/h, sin paradas. El garaje muestra los factores reales del modelo de cada coche.
 
 La postal del faro aparece solo en costa, entre los km 2,8 y 3,3. Los recuerdos y actividades permanecen en memoria si falla el almacenamiento y pueden rescatarse con la copia JSON antes de cerrar. Desconectar el mando pausa la conducción; perder WebGL impide continuar la simulación hasta recuperarlo.
+
+## Las seis caras del verano — 1.3
+
+Clara encuentra seis postales de su padre, antiguo conductor de autobús. Nico reúne las respuestas desde la emisora. La historia está en el inicio, en «Las postales de Clara» dentro de cada encuentro y en el álbum del diario. Las rutas admiten cualquier orden. Las decisiones de los 18 encuentros persisten entre viajes; repetir permite sustituir tu decisión anterior. Las partidas antiguas conservan recuerdos y finales, sin inventar decisiones que nunca guardaron.
+
+Hay seis composiciones 3D junto a la carretera: banderas y tumbonas en costa (km 3,68), refugio con radio en sierra (3,82), mercado de Alba (4,52), escenario de verbena en Carmelo (2,96), jardín de linternas (3,52) y mesa bajo el olivo (3,97). El aviso aparece al aproximarte. Para registrar una foto en el álbum, usa F y descarga el PNG a menos de 125 m. El archivo se guarda en tus descargas; el diario conserva solo el sello del lugar.
+
+Los seis encargos del álbum son opcionales y se completan en Arcade, sin cronómetro ni bloqueo de contenido. Combinan recuerdos, decisiones y fotos concretas; los requisitos se muestran completos en cada tarjeta. Las tres actividades generales siguen disponibles. Completar las seis carreteras desbloquea un epílogo global en el final y en el diario: tres variantes según tus decisiones acumuladas. Puedes seguir jugando después.
+
+Comprobado: 26 suites, cuatro flujos de runtime con DOM simulado, HTTP y 38 escenas GLES por software. Los seis encargos, decisiones, fotos, epílogos y copias se verifican con pruebas. Pendiente: recorrido humano, navegador WebGL interactivo, audio y dispositivos físicos.
