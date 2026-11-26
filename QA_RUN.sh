@@ -27,6 +27,7 @@ echo '3/5 · Pruebas de lógica, datos y flujos'
 for file in tests/*.test.mjs; do node "$file"; done
 node --experimental-vm-modules tests/runtime-smoke.cjs
 node --experimental-vm-modules tests/journey-runtime.cjs
+node --experimental-vm-modules tests/completion-runtime.cjs
 
 echo '4/5 · Empaquetado y recursos bajo /CHASE-404/'
 python3 tests/package-smoke.py

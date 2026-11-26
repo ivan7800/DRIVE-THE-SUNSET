@@ -1,0 +1,25 @@
+name: Quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated test dependency
+        run: npm install --prefix "$RUNNER_TEMP/sunset-qa" --no-package-lock @napi-rs/canvas@0.1.80
+      - name: Verify source, runtime and HTTP
+        env:
+          CODEX_PRIMARY_RUNTIME_NODE_MODULES: ${{ runner.temp }}/sunset-qa/node_modules
+        run: bash QA_RUN.sh

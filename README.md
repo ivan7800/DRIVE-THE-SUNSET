@@ -4,7 +4,7 @@
 
 Un juego original de conducción arcade y viajes mediterráneos. Seis carreteras, siete coches americanos ficticios de los años 70, 80 y 90, radio sintetizada y pequeñas historias para descubrir al detenerte.
 
-**Versión: 1.2.0-rc.1.** Candidata de contenido con conducción diferenciada, 18 encuentros, seis rutas y siete vehículos. WebGL es el renderizador exclusivo de conducción; esta ampliación pasó pruebas automatizadas locales. El ajuste humano de los coches y la prueba física de móvil/audio siguen pendientes. Consulta [QA_REPORT.md](QA_REPORT.md).
+**Versión: 1.2.1-rc.1.** Candidata de contenido con conducción diferenciada, 18 encuentros, seis rutas y siete vehículos. WebGL es el renderizador exclusivo de conducción; esta ampliación pasó pruebas automatizadas locales. El ajuste humano de los coches y la prueba física de móvil/audio siguen pendientes. Consulta [QA_REPORT.md](QA_REPORT.md).
 
 ## Empezar
 
@@ -132,7 +132,7 @@ La geometría del proyecto anterior se revisó mediante Mesa GLES por software. 
 
 Esta carpeta está preparada para servirse como sitio estático desde la raíz del repositorio, incluso bajo una subruta como `/CHASE-404/`. `index.html` debe quedar en la raíz publicada junto con `js/`, `webgl/`, `assets/` y `style.css`.
 
-En un repositorio habilitado para Pages, selecciona la rama que contenga estos archivos y la carpeta `/ (root)`. Mantén `.nojekyll`. `package-smoke` comprobó la estructura y las rutas relativas previstas para una subruta. El HTTP real bajo subruta quedó bloqueado en este entorno y esta RC1 **no se ha publicado**; la RC4 anterior sigue en la página existente.
+En un repositorio habilitado para Pages, selecciona la rama que contenga estos archivos y la carpeta `/ (root)`. Mantén `.nojekyll`. `package-smoke` comprobó la estructura y las rutas relativas previstas para una subruta. La prueba HTTP bajo `/DRIVE-THE-SUNSET/` pasa en esta revisión. La publicación usa el despliegue Pages de la rama `main`; consulta Actions para el estado del último commit.
 
 No hay Service Worker ni instalación PWA. Una vez descargado el proyecto, el servidor local funciona sin Internet. «Sin conexión» no significa que una página alojada se pueda recargar offline sin haber descargado antes los archivos.
 
@@ -163,3 +163,9 @@ Hay un modo de diagnóstico local `?qa=1` para los scripts de pruebas. No está 
 MIT, conservada desde el proyecto original. Código, geometría, interfaces, relatos y composición musical generativa son originales de este proyecto. Los coches y negocios usan nombres ficticios. El arte vectorial del portal incluye una imagen del propio renderizador, sin recursos de terceros.
 
 Se ha conservado el núcleo útil; se han retirado la demo separada, el comparador antiguo y los informes de versiones anteriores del paquete de distribución. El ZIP original no se ha modificado. Consulta [CHANGELOG.md](CHANGELOG.md), [PLAN.md](PLAN.md) y [QA_REPORT.md](QA_REPORT.md) para las decisiones y su evidencia.
+
+## Mejoras de continuidad 1.2.1 RC1
+
+El diario muestra cuántas carreteras has terminado; el atlas indica recuerdos y rutas recorridas. Al terminar, se sugiere una carretera pendiente y se reconoce completar las seis. El inicio estima el tiempo a 40–60 km/h, sin paradas. El garaje muestra los factores reales del modelo de cada coche.
+
+La postal del faro aparece solo en costa, entre los km 2,8 y 3,3. Los recuerdos y actividades permanecen en memoria si falla el almacenamiento y pueden rescatarse con la copia JSON antes de cerrar. Desconectar el mando pausa la conducción; perder WebGL impide continuar la simulación hasta recuperarlo.

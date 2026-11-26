@@ -1,3 +1,17 @@
+# Revisión 1.2.1 RC1 · 26 noviembre 2026
+
+Se inspeccionó main 3f42c6f, ya publicado con Pages correcto. No existe AGENTS.md en el repositorio. Los informes que siguen son históricos.
+
+Correcciones verificadas: postal costera mostrada en el lugar correcto; recuerdos y actividades disponibles para exportar aun sin almacenamiento; progreso global y ruta pendiente; bloqueo de simulación sin WebGL y pausa al desconectar mando (estos dos últimos revisados en código).
+
+Pruebas ejecutadas: QA_RUN.sh completo, 25 suites de datos/física/contratos, tres programas de runtime con DOM/WebGL simulados, bundle reproducible, empaquetado y HTTP bajo subruta. Las pruebas de física incluyen 42 combinaciones coche/ruta y 321,3 km simulados. Replay GLES: 32 escenas compiladas, dibujadas y leídas con Mesa llvmpipe. No equivale a WebGL en navegador.
+
+Navegador nativo bloqueado: /usr/bin/chromium apunta a un ejecutable ausente; la descarga alternativa de Playwright falló. Prueba browser-e2e actualizada para los 24 recuerdos pero NO ejecutada con éxito. Pendientes: revisión visual interactiva, manejo humano, audio audible, iPhone/Safari, mando físico, sesiones largas. No se certifica calidad subjetiva ni ausencia total de bugs.
+
+Decisión: conservar las seis rutas, siete coches y 18 encuentros ya existentes. Completar la continuidad del atlas sin bloquear contenido ni añadir una economía artificial. Los tiempos mostrados son estimaciones matemáticas a 40–60 km/h, no duración medida.
+
+---
+
 # Drive the Sunset — auditoría de entrega 1.2.0-rc.1
 
 ## Anexo RC5 · coches y nuevas rutas

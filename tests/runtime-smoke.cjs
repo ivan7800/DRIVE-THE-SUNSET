@@ -44,7 +44,7 @@ if(!hasCanvas){console.log('PENDIENTE: Canvas2D nativo. Para este smoke de desar
  await test('failed postcard/journal storage does not report persistence',async()=>{
   const game=await createGame();game.click('start');game.qa.teleport({distance:2900,speed:0});
   game.storage.setItem=()=>{throw Error('denied')};game.click('postcard');assert.equal(game.qa.snapshot().state.postcard,false);assert.match(game.elements.get('postcardState').textContent,/NO GUARDADA/);assert.equal(game.store.has('last-light-postcard-v1'),false);
-  game.qa.teleport({distance:1030,speed:0});game.click('collectMemory');assert.equal(game.qa.snapshot().journal.memories.length,0);assert.match(game.elements.get('toast').textContent,/NO SE HA GUARDADO/);
+  game.qa.teleport({distance:1030,speed:0});game.click('collectMemory');assert.equal(game.qa.snapshot().journal.memories.length,1);assert.match(game.elements.get('toast').textContent,/NO SE HA GUARDADO/);
  });
  await test('24 memories, six route endings and journal reload',async()=>{
   const {ROUTES}=await import('../js/routes.js'),{STORIES}=await import('../js/stories.js');let game=await createGame();game.click('start');

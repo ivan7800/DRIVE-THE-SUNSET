@@ -1,3 +1,11 @@
+# 1.2.1-rc.1 · Continuidad del viaje
+
+- Progreso de las seis rutas, cierre del atlas y sugerencia de recorrido pendiente.
+- Duración orientativa y factores reales de manejo en el garaje.
+- Corrección de la postal, rescate en memoria y pausa por pérdida de mando/WebGL.
+- Regresiones de progreso y exportación; prueba de navegador actualizada a 24 recuerdos.
+- QA de lógica/runtime/HTTP y replay Mesa GLES; navegador y hardware físico pendientes.
+
 # Cambios de CHASE-404: DRIVE THE SUNSET
 
 ## 1.2.0-rc.1 — 13 octubre 2026

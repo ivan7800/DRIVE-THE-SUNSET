@@ -53,10 +53,10 @@ try{
   for(const story of items){await page.evaluate(({route,at})=>window.__CHASE_QA__.teleport({route,distance:at,speed:0,finished:false}),{route,at:story.at});await page.locator('#collectMemory').click();}
   await page.evaluate(({route,length})=>{window.__CHASE_QA__.teleport({route,distance:length-.1,speed:20,finished:false});window.__CHASE_QA__.tick(.1,{gas:true})},{route,length:ROUTES[route].length});assert.equal((await snapshot()).modal,'finish');await page.locator('#nextRoute').click();
  }
- assert.equal((await snapshot()).journal.memories.length,16);results.push('16 memories and four complete routes');
+ assert.equal((await snapshot()).journal.memories.length,Object.values(STORIES).flat().length);results.push('24 memories and six complete routes');
  await page.locator('#photo').click();const photoDownload=page.waitForEvent('download');await page.locator('#capturePhoto').click();const photo=await photoDownload;assert.match(photo.suggestedFilename(),/\.png$/);const png=await readFile(await photo.path());assert.equal(png.subarray(1,4).toString(),'PNG');await page.locator('#closePhoto').click();results.push('native PNG photo download');
- await page.locator('#journal').click();const backupDownload=page.waitForEvent('download');await page.locator('#backupExport').click();const download=await backupDownload;const backup=JSON.parse(await readFile(await download.path(),'utf8'));assert.equal(backup.app,'CHASE-404');assert.equal(backup.data.journal.memories.length,16);await page.locator('#closeJournal').click();results.push('native backup download');
- await page.reload();await page.waitForFunction(()=>!!window.__CHASE_QA__);assert.equal((await snapshot()).journal.memories.length,16);await page.locator('#continue').click();results.push('local storage after reload and resume');
+ await page.locator('#journal').click();const backupDownload=page.waitForEvent('download');await page.locator('#backupExport').click();const download=await backupDownload;const backup=JSON.parse(await readFile(await download.path(),'utf8'));assert.equal(backup.app,'CHASE-404');assert.equal(backup.data.journal.memories.length,Object.values(STORIES).flat().length);await page.locator('#closeJournal').click();results.push('native backup download');
+ await page.reload();await page.waitForFunction(()=>!!window.__CHASE_QA__);assert.equal((await snapshot()).journal.memories.length,Object.values(STORIES).flat().length);await page.locator('#continue').click();results.push('local storage after reload and resume');
  const {ENCOUNTERS}=await import('../js/journey.js');
  for(const [route,events] of Object.entries(ENCOUNTERS)){
   await page.locator('#routeMenu').click();await page.locator('[data-route="'+route+'"]').click();
@@ -68,7 +68,7 @@ try{
   await page.evaluate(({length})=>{window.__CHASE_QA__.teleport({distance:length-.1,speed:20});window.__CHASE_QA__.tick(.1,{gas:true})},{length:ROUTES[route].length});
   assert((await snapshot()).journal.endings.includes(route+':promise'));await page.screenshot({path:resolve(evidence,'ending-'+route+'.png')});await page.locator('#nextRoute').click();
  }
- results.push('eight optional encounter dialogs, four native route endings and focus recovery');
+ results.push('eighteen optional encounter dialogs, six native route endings and focus recovery');
  await page.reload();await page.waitForFunction(()=>!!window.__CHASE_QA__);const recoveredEndings=(await snapshot()).journal.endings;assert(Object.keys(ENCOUNTERS).every(route=>recoveredEndings.includes(route+':promise')));await page.locator('#continue').click();results.push('story endings survive native reload');
  // Sample real RAF intervals. SwiftShader and this host are explicitly reported.
  await page.locator('#garage').click();await page.locator('#qualityPick').selectOption('low');await page.locator('#moodPick').selectOption('sunset');await page.locator('#closeGarage').click();

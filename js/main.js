@@ -57,7 +57,7 @@ function closeModal(focus=true,restoreIntro=true){
  if(!modal)return;
  const old=modal;hide(panelIds[old],true);modal=null;
  if(old==='photo')$('app')?.classList.remove('photo-mode');
- paused=started&&!s.finished?pausedBeforeModal:true;
+ paused=started&&!s.finished&&renderer==='webgl'?pausedBeforeModal:true;
  clearKeys();updateHud();
  if(restoreIntro&&!started&&old!=='intro'){modal='intro';hide('intro',false);}
  if(focus){if(started)focusRoad();else $('start')?.focus();}
@@ -69,6 +69,7 @@ function openModal(name){
  pausedBeforeModal=before;paused=true;modal=name;clearKeys();
  if(name==='garage')syncSettingsControls();
  if(name==='journal')renderJournal();
+ if(name==='routes')refreshAtlas();
  if(name==='photo')$('app')?.classList.add('photo-mode');
  hide(panelIds[name],false);$(panelFirst[name])?.focus({preventScroll:true});updateHud();
 }
@@ -86,7 +87,7 @@ function beginTrip(resume=false){
  announce(resume?'VIAJE RECUPERADO · MOTOR DETENIDO':'DISFRUTA DEL CAMINO');
 }
 function pause(force){
- if(!started||s.finished||modal)return;
+ if(!started||s.finished||modal||renderer!=='webgl')return;
  paused=force===undefined?!paused:!!force;clearKeys();saveTrip(true);last=0;updateHud();
  announce(paused?'VIAJE EN PAUSA':'BUEN VIAJE');if(!paused)focusRoad();
 }
@@ -129,6 +130,8 @@ function syncSettingsControls(){
  if($('introRoutePick'))$('introRoutePick').value=s.route;
  if($('introModePick'))$('introModePick').value=s.mode;
  text('garageSummary',VEHICLES[s.vehicle].name+' · '+HANDLING[s.vehicle].label);
+ const car=VEHICLES[s.vehicle];text('vehicleStats','Velocidad máxima '+car.topSpeed+' km/h · Aceleración ×'+car.acceleration.toFixed(2)+' · Frenada ×'+car.braking.toFixed(2)+' · Dirección ×'+car.steering.toFixed(2)+' · Factores relativos del modelo arcade');
+ text('journeyPreview',getRoute(s.route).name+' · '+(getRoute(s.route).length/1000).toFixed(1)+' km · aprox.'+' '+Math.round(getRoute(s.route).length/1000)+'–'+Math.round(getRoute(s.route).length/1000*1.5)+' min a 40–60 km/h, más las paradas');
 }
 for(const key of Object.keys(DEFAULT_SETTINGS)){
  bind(key+'Pick',event=>{
@@ -152,7 +155,19 @@ function updateRadio(){text('radioStation',typeof audio.stationName==='function'
 bind('audio',()=>setAudio(!audioEnabled));
 bind('radioNext',()=>{audio.nextStation();updateRadio();announce('EMISORA · '+(typeof audio.stationName==='function'?audio.stationName():audio.stationName));});
 
+function journeyProgress(){
+ const completed=routeOrder.filter(route=>journalData.endings.some(id=>id.startsWith(route+':')));
+ const next=routeOrder.find(route=>!completed.includes(route));
+ return {completed,next,text:completed.length===routeOrder.length?'EL ATLAS ESTÁ COMPLETO · Has vuelto por las seis carreteras. Las historias que faltan siguen esperándote.':completed.length+' / '+routeOrder.length+' CARRETERAS RECORRIDAS · Próxima sugerencia: '+getRoute(next).name};
+}
+function refreshAtlas(){
+ for(const button of routeCards?.children||[]){
+  const id=button.dataset.route,route=getRoute(id),count=journalData.memories.filter(key=>key.startsWith(id+':')).length;
+  button.querySelector('small').textContent=(route.length/1000).toFixed(1)+' KM · '+count+'/'+STORIES[id].length+' RECUERDOS · '+(journalData.endings.some(key=>key.startsWith(id+':'))?'RECORRIDA':'POR DESCUBRIR');
+ }
+}
 function renderJournal(){
+ text('atlasProgress',journeyProgress().text);
  const all=Object.entries(STORIES).flatMap(([route,items])=>items.map(item=>({...item,route})));
  text('journalCount',journalData.memories.length+' DE '+all.length+' RECUERDOS DESCUBIERTOS');
  const container=$('journalEntries');if(container){container.replaceChildren();for(const item of all){
@@ -177,7 +192,8 @@ function updateActivity(previousStatus){
   const id=s.run.id+':'+a.type;
   if(!activityLog.records.some(record=>record.id===id)){
    const updated={schemaVersion:1,records:[...activityLog.records,{id,type:a.type,route:s.route,vehicle:s.vehicle,elapsed:s.run.elapsed,completedAt:Date.now()}].slice(-60)};
-   if(writeActivityLog(storage,updated)){activityLog=updated;if(previousStatus!=='complete')announce('ACTIVIDAD COMPLETADA · '+ACTIVITIES[a.type].name);}
+   activityLog=updated;
+   if(writeActivityLog(storage,updated)){if(previousStatus!=='complete')announce('ACTIVIDAD COMPLETADA · '+ACTIVITIES[a.type].name);}
    else if(previousStatus!=='complete'){warnStorage();announce('ACTIVIDAD COMPLETADA · REGISTRO NO GUARDADO');}
   }
  }
@@ -188,9 +204,9 @@ bind('collectMemory',()=>{
  if(!entry||Math.abs(s.speed)>=5||!started||paused||modal){announce('DETÉN EL COCHE CERCA DE LA PARADA');return;}
  const key=storyKey(s.route,entry.id),found=journalData.memories.includes(key);
  const updated=safeJournal({schemaVersion:1,memories:[...journalData.memories,key],endings:journalData.endings});
- if(!writeJournal(storage,updated)){warnStorage();announce('EL RECUERDO NO SE HA GUARDADO · PUEDES REINTENTAR');return;}
- journalData=updated;const old=s.run.activity.status;s.run=rememberStop(s.run,key,s.mode);updateActivity(old);saveTrip(true);
- announce(found?'PARADA RECORDADA EN ESTE VIAJE':'RECUERDO GUARDADO EN TU DIARIO');updateStory();updateHud();
+ const persisted=writeJournal(storage,updated);journalData=updated;
+ if(!persisted)warnStorage();const old=s.run.activity.status;s.run=rememberStop(s.run,key,s.mode);updateActivity(old);saveTrip(true);
+ announce(!persisted?'RECUERDO EN MEMORIA · NO SE HA GUARDADO EN ESTE DISPOSITIVO · EXPORTA UNA COPIA':found?'PARADA RECORDADA EN ESTE VIAJE':'RECUERDO GUARDADO EN TU DIARIO');updateStory();updateHud();
 });
 function openEncounter(){
  const event=encounterNear(s.route,s.distance,s.run.journey);
@@ -225,7 +241,7 @@ function updateStory(){
  text('storyHint',canSave?'Motor en reposo. Tómate este momento.':'Frena y detente a menos de 115 m de la parada');
 }
 bind('postcard',()=>{
- if(s.route!=='coast'||s.distance<2800||s.distance>3300||Math.abs(s.speed)>=5){announce('DETÉN EL VEHÍCULO JUNTO AL MIRADOR');return;}
+ if(!started||paused||modal||s.route!=='coast'||s.distance<2800||s.distance>3300||Math.abs(s.speed)>=5){announce('DETÉN EL VEHÍCULO JUNTO AL MIRADOR');return;}
  if(!writePostcard(storage)){warnStorage();text('postcardState','POSTAL NO GUARDADA · REINTENTA');announce('LA POSTAL NO SE HA GUARDADO');return;}
  s.postcard=true;text('postcardState','POSTAL GUARDADA LOCALMENTE');saveTrip(true);announce('RECUERDO DEL FARO DESCUBIERTO');
 });
@@ -244,7 +260,7 @@ bind('introGarage',()=>openModal('garage'));
 bind('introRoutePick',event=>{if(started||!Object.hasOwn(ROUTES,event.currentTarget.value))return;const activity=s.run.activity.type;s=initialState(event.currentTarget.value,s.mode);s.run=selectActivity(s.run,activity,0);syncSettingsControls();updateHud();render();},'change');
 bind('introModePick',event=>{if(started||!['cruise','arcade'].includes(event.currentTarget.value))return;s.mode=event.currentTarget.value;updateHud();},'change');
 bind('coast',()=>{const j=junctionApproach(s,s.distance);if(j)choose(j.options[0]);});bind('mountain',()=>{const j=junctionApproach(s,s.distance);if(j)choose(j.options[1]);});
-bind('driveAgain',()=>reset());bind('nextRoute',()=>reset(routeOrder[(routeOrder.indexOf(s.route)+1)%routeOrder.length]));bind('returnHome',returnHome);bind('home',returnHome);
+bind('driveAgain',()=>reset());bind('nextRoute',()=>reset(journeyProgress().next||routeOrder[(routeOrder.indexOf(s.route)+1)%routeOrder.length]));bind('returnHome',returnHome);bind('home',returnHome);
 
 function downloadBlob(blob,filename){
  const url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=filename;document.body.append(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -309,7 +325,8 @@ function finishTrip(){
  if(endingSaved&&clearTrip(storage))savedTrip=null;else warnStorage();
  const run=s.run,memories=journalData.memories.filter(key=>key.startsWith(s.route+':')).length;
  text('finishStats',getRoute(s.route).name+' · '+(run.travelled/1000).toFixed(1)+' KM · '+Math.round(run.elapsed/60)+' MIN · '+run.contacts+' CONTACTOS · '+memories+'/'+STORIES[s.route].length+' RECUERDOS');
- text('nextRoute','SIGUIENTE · '+getRoute(routeOrder[(routeOrder.indexOf(s.route)+1)%routeOrder.length]).name);
+ text('finishAtlas',journeyProgress().text);
+ text('nextRoute','SIGUIENTE · '+getRoute(journeyProgress().next||routeOrder[(routeOrder.indexOf(s.route)+1)%routeOrder.length]).name);
  hide('storyStop',true);hide('stop',true);hide('choice',true);openModal('finish');announce('HAS LLEGADO · EL CAMINO SIGUE CUANDO TÚ QUIERAS');
 }
 function syncRoadEvents(){
@@ -318,8 +335,8 @@ function syncRoadEvents(){
  if(active){text('coast','1 · '+getRoute(junction.options[0]).name);text('mountain','2 · '+getRoute(junction.options[1]).name);}
  const routeJunction=getRoute(s.route).junction;
  if(routeJunction&&!s.choices.includes(s.route)&&s.distance>routeJunction.at+165){s.choices.push(s.route);s.selected=true;announce('SIGUIENDO '+getRoute(s.route).name);}
- const postcard=STORIES[s.route]?.at(-1);
- hide('stop',!(!s.postcard&&postcard&&Math.abs(s.distance-postcard.at)<=350&&started&&!paused&&!modal));
+ hide('stop',!(s.route==='coast'&&!s.postcard&&s.distance>=2800&&s.distance<=3300&&started&&!paused&&!modal));
+ if($('postcard'))$('postcard').disabled=Math.abs(s.speed)>=5;
  if(s.distance>=getRoute(s.route).length&&!s.finished)finishTrip();
  updateStory();updateEncounter();updateHud();
 }
@@ -367,7 +384,7 @@ let gamepadStart=false,gamepadConnected=false;
 function gamepadInput(){
  const input={};let pad=null;
  try{pad=Array.from(navigator.getGamepads?.()||[]).find(value=>value&&value.connected);}catch{}
- if(!pad){if(gamepadConnected){gamepadConnected=false;text('gamepadStatus','SIN MANDO');}gamepadStart=false;return input;}
+ if(!pad){if(gamepadConnected){gamepadConnected=false;text('gamepadStatus','SIN MANDO');if(started&&!modal){pause(true);announce('MANDO DESCONECTADO · VIAJE EN PAUSA');}}gamepadStart=false;return input;}
  if(!gamepadConnected){gamepadConnected=true;text('gamepadStatus','MANDO DETECTADO');}
  const axis=Number.isFinite(pad.axes[0])?pad.axes[0]:0;input.steerAxis=Math.abs(axis)<.16?0:Math.sign(axis)*Math.min(1,(Math.abs(axis)-.16)/.84);
  input.left=input.steerAxis<0;input.right=input.steerAxis>0;
@@ -383,7 +400,7 @@ function frame(time){
  raf=0;if(document.hidden){last=0;return;}
  const elapsed=last?Math.max(0,(time-last)/1000):0;last=time;
  const pad=gamepadInput();
- if(started&&!paused&&!modal&&!s.finished){
+ if(started&&!paused&&!modal&&!s.finished&&renderer==='webgl'){
   if(settings.quality==='auto'&&elapsed>0&&elapsed<.5){
    performanceSamples.push(elapsed);
    if(performanceSamples.length>=90){const mean=performanceSamples.reduce((sum,n)=>sum+n,0)/performanceSamples.length;performanceSamples=[];
