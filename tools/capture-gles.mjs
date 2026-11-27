@@ -7,6 +7,7 @@ import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createWebGLRenderer} from '../webgl/renderer.js';
 import {DEFAULT_SETTINGS} from '../js/save.js';
+import {ROAD_LIFE} from '../js/road-life.js';
 import {CHAPTER_LETTERS} from '../js/campaign.js';
 import {ROUTES} from '../js/routes.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -43,6 +44,11 @@ for(const [route,chapter] of Object.entries(CHAPTER_LETTERS)){
  const state={route,vehicle:'vesper',distance:chapter.at-35,x:0,speed:0,mode:'cruise',choices:[],trafficClock:0};
  renderer.render(state,{...DEFAULT_SETTINGS,quality:'low'},1/60,0);
  const frame={name:`campaign-${route}`,route,distance:state.distance};commands.push({fn:'__frame',args:[frame]});stats.push({...frame,vertices:renderer.metrics().vertices});
+}
+for(const [route,entries] of Object.entries(ROAD_LIFE)){
+ const distance=entries[1][1]-75,state={route,vehicle:'vesper',distance,x:0,speed:55,mode:'cruise',choices:[],trafficClock:10};
+ renderer.render(state,{...DEFAULT_SETTINGS,quality:'low',mood:route==='mooncoast'?'night':'sunset'},1/60,8);
+ const frame={name:`road-life-${route}`,route,distance};commands.push({fn:'__frame',args:[frame]});stats.push({...frame,vertices:renderer.metrics().vertices});
 }
 renderer.dispose();
 // Direction is a visual contract as well as a physics sign: D/right (+x) must

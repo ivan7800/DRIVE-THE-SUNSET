@@ -26,3 +26,5 @@
 .album-stamp{color:var(--postcard-color);letter-spacing:.08em}.campaign-intro{max-width:600px;font-size:.85rem;line-height:1.5;margin:12px 0}.campaign-intro summary{cursor:pointer}.campaign-intro p{margin:8px 0}
 .epilogue{border-left:2px solid #e6bc87;padding-left:18px;line-height:1.65}#chapterMoment,#routeTask{display:block;max-width:340px;white-space:normal;line-height:1.45}#chapterMoment:empty,#routeTask:empty{display:none}
 .high-contrast .album-card{background:#000;color:#fff}.high-contrast .album-stamp{color:#fff}
+
+#roadsideCue{display:block;color:#f2cc95;letter-spacing:.08em}#roadsideCue:empty{display:none}

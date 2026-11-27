@@ -1,3 +1,11 @@
+# Revisión 1.4.0 RC1 · 27 noviembre 2026
+
+Base: `main` b17527c, sin AGENTS.md. Se conservaron las seis rutas, siete coches y la campaña. Las señales y escenas se sitúan fuera de la calzada, no participan en la física y solo se muestran dentro del rango de visión. El ambiente usa ruido sintetizado del motor de audio ya existente; no requiere descargas. Los eventos visuales nuevos son estáticos para respetar movimiento reducido y mantener coste bajo.
+
+`road-life.test.mjs` valida los 18 puntos dentro de los límites de ruta y los ambientes por sección. `QA_RUN.sh` verifica el bundle reproducible, suites y runtime simulado, y recursos HTTP bajo la subruta del proyecto. Capturas GLES de seis señales añadidas al replay. Son pruebas de geometría y lógica, no acreditan escucha real, navegador WebGL ni manejo físico. La revisión subjetiva con altavoces, mando, iPhone y GPU sigue pendiente.
+
+---
+
 # Revisión 1.3.0 RC1 · 26 noviembre 2026
 
 Base: main 5fbc399. Se amplía contenido conservando motor, seis rutas y siete vehículos.

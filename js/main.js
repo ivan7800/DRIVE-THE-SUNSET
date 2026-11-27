@@ -1,3 +1,4 @@
+import {approachingLife} from './road-life.js';
 import {CAMPAIGN_TITLE,CAMPAIGN_INTRO,CHAPTER_LETTERS,safeCampaign,taskReady,epilogue} from './campaign.js';
 import {readTrip,writeTrip,clearTrip,readSettings,writeSettings,readJournal,writeJournal,readActivityLog,writeActivityLog,readPostcard,writePostcard,createBackup,validateBackup,importBackup,validateTrip,validateSettings,DEFAULT_SETTINGS,SETTINGS_KEY,PREIMPORT_KEY} from './save.js';
 import {STORIES,storyKey,storyNear,safeJournal} from './stories.js';
@@ -375,6 +376,8 @@ function syncRoadEvents(){
  updateStory();updateEncounter();updateHud();
  const chapter=CHAPTER_LETTERS[s.route],near=Math.abs(chapter.at-s.distance)<=450;
  text('chapterMoment',started&&!modal&&near?chapter.scene+' · km '+(chapter.at/1000).toFixed(2)+' · Arrímate, detente y pulsa F para la postal':'');
+ const life=approachingLife(s.route,s.distance);
+ text('roadsideCue',started&&!paused&&!modal&&life?life[0]+' · aprox. '+Math.round((life[1]-s.distance)/10)*10+' m':'');
  text('routeTask',s.mode==='arcade'?(safeCampaign(journalData.campaign).tasks.includes(s.route)?'✓ '+chapter.task:chapter.hint):'');
 }
 function simulate(dt,input){

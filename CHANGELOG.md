@@ -1,3 +1,9 @@
+# 1.4.0-rc.1 · Mundo vivo
+
+- 18 señales y escenas ambientales ligeras, tres por carretera.
+- Ambiente sonoro por tramo, filtrado en túneles y mezcla gradual con velocidad/clima.
+- Prueba de datos de señalización y mezcla; escenas GLES de los nuevos elementos.
+
 # 1.3.0-rc.1 · Las seis caras del verano
 
 - Historia transversal de Clara y Nico, accesible en cualquier orden.

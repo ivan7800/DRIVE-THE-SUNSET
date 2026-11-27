@@ -4,7 +4,7 @@
 
 Un juego original de conducción arcade y viajes mediterráneos. Seis carreteras, siete coches americanos ficticios de los años 70, 80 y 90, radio sintetizada y pequeñas historias para descubrir al detenerte.
 
-**Versión: 1.3.0-rc.1.** Candidata de contenido con conducción diferenciada, 18 encuentros, seis rutas y siete vehículos. WebGL es el renderizador exclusivo de conducción; esta ampliación pasó pruebas automatizadas locales. El ajuste humano de los coches y la prueba física de móvil/audio siguen pendientes. Consulta [QA_REPORT.md](QA_REPORT.md).
+**Versión: 1.4.0-rc.1.** Candidata de contenido con conducción diferenciada, 18 encuentros, seis rutas y siete vehículos. WebGL es el renderizador exclusivo de conducción; esta ampliación pasó pruebas automatizadas locales. El ajuste humano de los coches y la prueba física de móvil/audio siguen pendientes. Consulta [QA_REPORT.md](QA_REPORT.md).
 
 ## Empezar
 
@@ -179,3 +179,9 @@ Hay seis composiciones 3D junto a la carretera: banderas y tumbonas en costa (km
 Los seis encargos del álbum son opcionales y se completan en Arcade, sin cronómetro ni bloqueo de contenido. Combinan recuerdos, decisiones y fotos concretas; los requisitos se muestran completos en cada tarjeta. Las tres actividades generales siguen disponibles. Completar las seis carreteras desbloquea un epílogo global en el final y en el diario: tres variantes según tus decisiones acumuladas. Puedes seguir jugando después.
 
 Comprobado: 26 suites, cuatro flujos de runtime con DOM simulado, HTTP y 38 escenas GLES por software. Los seis encargos, decisiones, fotos, epílogos y copias se verifican con pruebas. Pendiente: recorrido humano, navegador WebGL interactivo, audio y dispositivos físicos.
+
+## Mundo vivo — 1.4
+
+Hay 18 señales de aproximación (tres por carretera), con una escena ligera junto a cada una. Costa: ropa tendida, aves y barca; sierra: aves y refugio; viñedos: ropa tendida, mercado y aves; Carmelo: mercado, aves y luces; costa nocturna: barca y luces; olivos: aves y mercado. Son decorados fijos a distancia segura del borde, sin colisiones ni encuentros obligatorios. Las señales aparecen 250 m antes de cada punto en el HUD y en 3D al acercarse. Las aves son siluetas estáticas; la calidad baja omite esa geometría.
+
+El sonido ambiental cambia gradualmente entre costa, pueblo, bosque, campos, olivares y túnel. El paso por túneles filtra la radio y varía la textura del ruido del viento; el borde cambia la textura del derrape. Son capas originales generadas en el navegador después de pulsar AUDIO; todos los controles existentes, pausa y silencio se respetan. Movimiento reducido mantiene las escenas sin animaciones adicionales.

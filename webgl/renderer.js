@@ -1,3 +1,4 @@
+import {ROAD_LIFE} from '../js/road-life.js';
 import {CHAPTER_LETTERS} from '../js/campaign.js';
 /** Procedural WebGL view of the shared trip. No simulation, input, HUD or RAF. */
 import {roadShape,trafficCars,VEHICLES,clamp,junctionApproach} from '../js/physics.js';
@@ -360,6 +361,43 @@ export function createWebGLRenderer(canvas,options={}){
    }
   }
  }
+ function roadsideLife(d){
+  for(const [label,at,kind] of ROAD_LIFE[state.route]||[]){
+   const gap=at-d;if(gap< -30||gap>viewDistance)continue;
+   const side=state.route==='carmelo'&&at===ROAD_LIFE.carmelo[1][1]?-1:1;
+   const x=centerAt(at),y=groundAt(at,side*10.5);
+   // Signs are ahead of the feature, well outside the lane and junctions.
+   withTransform([x+side*10.5,y,at],headingAt(at),null,()=>{
+    box(0,0,0,.16,3.2,.16,[.53,.49,.43]);box(0,2.4,0,4.8,1,.12,[.12,.30,.32]);
+    if(gap<190)panelText(label,0,2.72,-.08,4.15,.38,[.96,.87,.67]);
+   });
+   // One small, deterministic vignette at each landmark, always beside the road.
+   const z=at+88;if(z-d< -30||z-d>viewDistance)continue;
+   withTransform([centerAt(z)+side*19,groundAt(z,side*19),z],headingAt(z),null,()=>{
+    if(kind==='laundry'){
+     for(const side of [-1,1])box(side*2,0,0,.12,3,.12,[.54,.47,.37]);
+     box(0,2.9,0,4,.05,.05,[.80,.75,.62]);
+     for(let i=0;i<3;i++)box(-1.25+i*1.2,1.95,.03,.72,.86,.05,i===1?[.78,.45,.34]:[.87,.80,.64]);
+    }else if(kind==='boat'){
+     box(-8,-2.5,0,5,.72,1.6,[.55,.39,.28]);box(-8,-1.9,0,.12,2.7,.12,[.67,.61,.46]);
+     tri([-8,-1.8,.05],[-8,.4,.05],[-6,-1.8,.05],[.87,.82,.67]);
+    }else if(kind==='birds'){
+     if(settings.quality!=='low')for(let i=0;i<3;i++){
+      const bx=i*1.7-1,by=5+i*.7;
+      tri([bx,by,0],[bx+.65,by+.24,0],[bx+.28,by-.05,0],[.22,.25,.28]);
+      tri([bx+.28,by-.05,0],[bx+.65,by+.24,0],[bx+1.2,by,0],[.22,.25,.28]);
+     }
+    }else if(kind==='shelter'){
+     box(0,0,0,4,2.8,3,[.55,.47,.34]);roof(0,2.8,0,5,1,4,[.34,.35,.33]);
+    }else if(kind==='market'){
+     box(0,0,0,4,2.3,2.8,[.46,.39,.31]);box(0,2.3,0,4.6,.22,3.2,[.73,.39,.29]);
+     for(let i=0;i<3;i++)box(i-1,1.3,1.45,.7,.24,.1,[.84,.73,.44]);
+    }else if(kind==='lights'){
+     for(let i=0;i<4;i++){const bx=i*1.5-2.2;box(bx,0,0,.12,3,.12,[.46,.43,.35]);box(bx,3,0,.45,.55,.45,[.9,.72,.42],mood.night>.2?.8:.12);}
+    }
+   });
+  }
+ }
  function campaignScene(d){
   const chapter=CHAPTER_LETTERS[state.route],z=chapter.at;if(z-d< -70||z-d>viewDistance)return;
   // Authored roadside compositions; all props stay outside the drivable surface.
@@ -490,7 +528,7 @@ export function createWebGLRenderer(canvas,options={}){
   lastDistance=d;lastRoute=route;lastSpeed=state.speed;tris.length=0;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...mood.top,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.BLEND);drawSky(eye,target,time);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   const anchor=Math.floor(d/24)*24,cacheKey=[shapeKey,anchor,settings.quality,settings.mood,settings.livingLight,settings.reducedMotion].join('|');
   if(cacheKey!==staticKey){terrain(Math.max(0,anchor-24),anchor+viewDistance+24);scenery(Math.max(0,anchor-24),anchor+viewDistance+24);staticGeometry=new Float32Array(tris);staticKey=cacheKey;geometryBuilds++;tris.length=0;}else cacheHits++;
-  campaignScene(d);chapterGates(d);for(const mark of getRoute(route).landmarks)landmark(mark,d);drawJunction(d);
+  campaignScene(d);roadsideLife(d);chapterGates(d);for(const mark of getRoute(route).landmarks)landmark(mark,d);drawJunction(d);
   for(const npc of trafficCars(d,settings.traffic||'off',state.trafficClock||0)){if(npc.offset< -20||npc.offset>viewDistance)continue;const z=Math.max(0,d+npc.offset),model=['solstice','meridian','vesper','phantom','ironclad','starlight','longhorn'][npc.id%7];car(centerAt(z)+npc.lane*5,heightAt(z)+.025,z,model,headingAt(z),['#a8ada3','#426b77','#c5a46f','#8b5351','#b45a3c','#724d83','#c5c9bb'][npc.id%7],npc.id%2?'classic':'sport');}
   if(preset.distance>0)car(playerX,heightAt(d)+.026,d,state.vehicle,forward+(state.steerMomentum||0)*clamp(Math.abs(state.speed)/80,0,1)*.075+(state.driftAngle||0),settings.paint,settings.wheels||'classic',reduced?null:motion);
   gl.useProgram(scene);gl.uniformMatrix4fv(uniforms.viewProjection,false,matrix);gl.uniform3fv(uniforms.eye,eye);gl.uniform3fv(uniforms.fogColor,mood.fog);gl.uniform3fv(uniforms.sunColor,mood.sun);gl.uniform1f(uniforms.ambient,mood.ambient);gl.uniform1f(uniforms.nightMode,mood.night);

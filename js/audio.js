@@ -1,3 +1,4 @@
+import {soundscape} from './road-life.js';
 /** Three original generative radio pieces, plus a separate engine and environment mixer.
  * No samples, streaming services, telemetry or external songs. Audio begins after a gesture.
  */
@@ -10,20 +11,20 @@ const finite=(x,defaultValue)=>Number.isFinite(x)?Math.max(0,Math.min(1,x)):defa
 const hz=midi=>440*2**((midi-69)/12);
 export function createAudio(){
  let context=null,enabled=false,paused=true,station=0,beat=0,nextBeat=0,disposed=false;
- let mix={musicVolume:.38,engineVolume:.5,ambientVolume:.45},music=null,engine=null,ambient=null,engineOsc=null,engineTone=null,engineFilter=null,wind=null,windFilter=null,skid=null,skidFilter=null;
+ let mix={musicVolume:.38,engineVolume:.5,ambientVolume:.45},music=null,engine=null,ambient=null,engineOsc=null,engineTone=null,engineFilter=null,wind=null,windFilter=null,skid=null,skidFilter=null,placeFilter=null,placeGain=null,musicFilter=null;
  const voices=new Set();
  function init(){
   if(context)return;const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)throw new Error('Web Audio unavailable');
   context=new Audio();music=context.createGain();engine=context.createGain();ambient=context.createGain();music.gain.value=engine.gain.value=ambient.gain.value=0;
   // A soft compressor catches stacked chord transients without changing the volume controls.
   const compressor=context.createDynamicsCompressor();compressor.threshold.value=-14;compressor.knee.value=16;compressor.ratio.value=3;compressor.attack.value=.02;compressor.release.value=.3;
-  music.connect(compressor);engine.connect(compressor);ambient.connect(compressor);compressor.connect(context.destination);
+  musicFilter=context.createBiquadFilter();musicFilter.type='lowpass';musicFilter.frequency.value=11000;music.connect(musicFilter).connect(compressor);engine.connect(compressor);ambient.connect(compressor);compressor.connect(context.destination);
   engineFilter=context.createBiquadFilter();engineFilter.type='lowpass';engineFilter.frequency.value=500;
   engineOsc=context.createOscillator();engineOsc.type='sawtooth';engineTone=context.createOscillator();engineTone.type='sine';const harmonicGain=context.createGain();harmonicGain.gain.value=.22;
   engineOsc.connect(engineFilter);engineTone.connect(harmonicGain).connect(engineFilter);engineFilter.connect(engine);engineOsc.start();engineTone.start();
   const buffer=context.createBuffer(1,context.sampleRate*3,context.sampleRate),channel=buffer.getChannelData(0);let brown=0,seed=73481;
   for(let i=0;i<channel.length;i++){seed=(seed*16807)%2147483647;brown=(brown+((seed/2147483647)*2-1)*.04)/1.022;channel[i]=brown*2;}
-  wind=context.createBufferSource();wind.buffer=buffer;wind.loop=true;windFilter=context.createBiquadFilter();windFilter.type='lowpass';windFilter.frequency.value=700;wind.connect(windFilter).connect(ambient);skid=context.createGain();skid.gain.value=0;skidFilter=context.createBiquadFilter();skidFilter.type='bandpass';skidFilter.frequency.value=1900;skidFilter.Q.value=.8;wind.connect(skidFilter).connect(skid).connect(compressor);wind.start();
+  wind=context.createBufferSource();wind.buffer=buffer;wind.loop=true;windFilter=context.createBiquadFilter();windFilter.type='lowpass';windFilter.frequency.value=700;wind.connect(windFilter).connect(ambient);placeFilter=context.createBiquadFilter();placeFilter.type='bandpass';placeFilter.frequency.value=760;placeFilter.Q.value=.55;placeGain=context.createGain();placeGain.gain.value=0;wind.connect(placeFilter).connect(placeGain).connect(ambient);skid=context.createGain();skid.gain.value=0;skidFilter=context.createBiquadFilter();skidFilter.type='bandpass';skidFilter.frequency.value=1900;skidFilter.Q.value=.8;wind.connect(skidFilter).connect(skid).connect(compressor);wind.start();
   nextBeat=context.currentTime+.05;
  }
  function tone(note,start,duration,volume,type='triangle',destination=music){
@@ -59,7 +60,13 @@ export function createAudio(){
   engine.gain.setTargetAtTime(active?mix.engineVolume*(.045+Math.min(speed,180)*.00022):0,time,.09);
   const gear=Math.min(4,Math.floor(speed/37)),rpm=31+(speed-gear*22)*.75+(state.throttle||0)*9;
   engineOsc.frequency.setTargetAtTime(rpm*factor,time,.10);engineTone.frequency.setTargetAtTime(rpm*2*factor,time,.12);engineFilter.frequency.setTargetAtTime(280+speed*6.5,time,.14);
-  ambient.gain.setTargetAtTime(active?mix.ambientVolume*(settings.mood==='rain'?.12:.025+speed*.00055):0,time,.2);windFilter.frequency.setTargetAtTime(settings.mood==='rain'?3500:500+speed*7,time,.3);
+  const place=soundscape(state.route||'coast',state.distance||0),toneMap={sea:[670,.58],forest:[1800,.42],fields:[1150,.33],grove:[950,.30],town:[480,.21],tunnel:[270,.38]};
+  const [frequency,level]=toneMap[place];
+  ambient.gain.setTargetAtTime(active?mix.ambientVolume*(settings.mood==='rain'?.11:.025+Math.min(speed,160)*.00048):0,time,.23);
+  windFilter.frequency.setTargetAtTime(settings.mood==='rain'?2900:480+Math.min(speed,160)*5,time,.3);
+  placeFilter.frequency.setTargetAtTime(frequency,time,.9);placeGain.gain.setTargetAtTime(active?level:0,time,.65);
+  musicFilter.frequency.setTargetAtTime(place==='tunnel'?1700:11000,time,.45);
+  skidFilter.frequency.setTargetAtTime(Math.abs(state.x||0)>1.04?950:1900,time,.25);
  }
  const api={
   async enable(value){
